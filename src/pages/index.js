@@ -1,78 +1,242 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { useState } from "react";
 
 export default function Home() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState("");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("todo");
+  const [editId, setEditId] = useState(null);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!text.trim()) return;
+
+    if (editId) {
+      setTodos(
+        todos.map((t) =>
+          t.id === editId ? { ...t, text } : t
+        )
+      );
+      setEditId(null);
+    } else {
+      setTodos([
+        ...todos,
+        { id: Date.now(), text, completed: false },
+      ]);
+    }
+
+    setText("");
+  };
+
+  const handleDelete = (id) => {
+    setTodos(todos.filter((t) => t.id !== id));
+  };
+
+  const toggleComplete = (id) => {
+    setTodos(
+      todos.map((t) =>
+        t.id === id ? { ...t, completed: !t.completed } : t
+      )
+    );
+  };
+
+  const handleEdit = (todo) => {
+    setText(todo.text);
+    setEditId(todo.id);
+  };
+
+  const filteredTodos = todos
+    .filter((t) => (filter === "todo" ? !t.completed : t.completed))
+    .filter((t) => t.text.toLowerCase().includes(search.toLowerCase()));
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="container">
+      <h1>To-do list</h1>
+
+      <form onSubmit={handleSubmit} className="form">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Add a new task"
+          className="input"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.js file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        <button type="submit" className="btn">
+          {editId ? "Update" : "Add"}
+        </button>
+      </form>
+
+      <div className="controls">
+        <div className="tabs">
+          <button
+            onClick={() => setFilter("todo")}
+            className={filter === "todo" ? "active" : ""}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            To Do
+          </button>
+          <button
+            onClick={() => setFilter("completed")}
+            className={filter === "completed" ? "active" : ""}
           >
-            Documentation
-          </a>
+            Completed
+          </button>
         </div>
-      </main>
+
+        <input
+          type="search"
+          placeholder="Search tasks"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="search"
+        />
+      </div>
+
+      <ul className="todo-list">
+        {filteredTodos.map((todo) => (
+          <li key={todo.id} className="todo-item">
+            <label className="todo-label">
+              <input
+                type="checkbox"
+                checked={todo.completed}
+                onChange={() => toggleComplete(todo.id)}
+              />
+              <span className={todo.completed ? "completed" : ""}>
+                {todo.text}
+              </span>
+            </label>
+
+            <div className="actions">
+              <button onClick={() => handleEdit(todo)} className="edit-btn">
+                Edit
+              </button>
+              <button onClick={() => handleDelete(todo.id)} className="delete-btn">
+                Delete
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="footer">
+        <span>{todos.filter(t => !t.completed).length} open</span> •{" "}
+        <span>{todos.filter(t => t.completed).length} completed</span>
+      </div>
+
+      <style jsx>{`
+        .container {
+          max-width: 480px;
+          margin: 2rem auto;
+          font-family: Arial, sans-serif;
+          padding: 1rem;
+        }
+        h1 {
+          text-align: center;
+          margin-bottom: 1.5rem;
+          color: #222;
+        }
+        .form {
+          display: flex;
+          gap: 0.5rem;
+        }
+        .input {
+          flex-grow: 1;
+          padding: 0.6rem 0.8rem;
+          font-size: 1rem;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+        }
+        .btn {
+          padding: 0.6rem 1rem;
+          background: #0070f3;
+          color: white;
+          border: none;
+          border-radius: 4px;
+          cursor: pointer;
+          font-weight: 600;
+        }
+        .btn:hover {
+          background: #005bb5;
+        }
+        .controls {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin: 1rem 0;
+        }
+        .tabs button {
+          background: #eee;
+          border: none;
+          padding: 0.4rem 1rem;
+          margin-right: 0.5rem;
+          border-radius: 4px;
+          cursor: pointer;
+          font-weight: 600;
+          color: #333;
+        }
+        .tabs button.active {
+          background: #0070f3;
+          color: white;
+        }
+        .search {
+          padding: 0.4rem 0.6rem;
+          border-radius: 4px;
+          border: 1px solid #ccc;
+          width: 150px;
+          font-size: 1rem;
+        }
+        .todo-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+        .todo-item {
+          background: #f7f7f7;
+          padding: 0.7rem 1rem;
+          margin-bottom: 0.7rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-radius: 6px;
+          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .todo-label {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          cursor: pointer;
+          user-select: none;
+        }
+        .completed {
+          text-decoration: line-through;
+          color: #999;
+        }
+        .actions button {
+          margin-left: 0.5rem;
+          border: none;
+          background: none;
+          cursor: pointer;
+          color: #0070f3;
+          font-weight: 600;
+          padding: 0.3rem 0.6rem;
+          border-radius: 4px;
+          transition: background 0.2s;
+        }
+        .actions button:hover {
+          background: #e1eaff;
+        }
+        .delete-btn {
+          color: #d32f2f;
+        }
+        .delete-btn:hover {
+          background: #f9d6d5;
+        }
+        .footer {
+          text-align: center;
+          color: #666;
+          font-size: 0.9rem;
+          margin-top: 1rem;
+        }
+      `}</style>
     </div>
   );
 }

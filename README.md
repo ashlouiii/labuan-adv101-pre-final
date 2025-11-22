@@ -1,3 +1,47 @@
+# Simple To-Do App
+
+This is a small Next.js to-do application added to `src/pages/index.js` with features:
+
+- Create tasks
+- Update (edit) tasks
+- Delete tasks
+- Mark tasks complete / incomplete
+- Filter by **To Do** and **Completed** tabs
+- Search tasks
+
+Data persists in the browser `localStorage` under the key `todos:v1`.
+
+Run locally
+
+```powershell
+# Install dependencies
+npm install
+
+# Run dev server
+npm run dev
+
+# Open http://localhost:3000
+```
+
+Deploy to Vercel
+
+1. Create a Git repository and push your project to GitHub (or GitLab/Bitbucket).
+2. Go to https://vercel.com and import the repository.
+3. Vercel detects Next.js and sets the build command to `npm run build` and the output directory automatically.
+4. Click Deploy.
+
+Or deploy from the CLI:
+
+```powershell
+npm i -g vercel
+vercel login
+vercel
+```
+
+Notes
+
+- The app uses client-side state and `localStorage`. For multi-user or server-backed storage, replace persistence with an API.
+- The project already includes Next.js scripts; Vercel will use them automatically.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
 
 ## Getting Started
